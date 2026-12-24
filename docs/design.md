@@ -1,0 +1,75 @@
+# Design as of test 11 (18 December 2026)
+
+## In one paragraph
+
+You are a dungeon. Heroes come in through the gate looking for your Core. You dig a maze, fill it with monsters and traps, choose which party to let in, and watch your monsters fight, chase thieves and put on the gear heroes drop. A run is six raids and ends with the boss, Dame Aurelia. Lose 10 hearts and the run is over.
+
+## One raid
+
+1. **Choose who gets in.** Three parties, each showing its type, likely hearts lost, and the gear it carries. Harder parties carry more. Tapping one opens the doors.
+2. **Fight.** Three waves, with an upgrade picked between them. Pause, 1x, 2x or 4x. One power: Cave-in, which drops rocks on a spot and blocks it (14 seconds to recharge). Building works during the fight.
+3. **After the raid.** One pop-up shows what happened and who took which gear, with the choice to move a piece to someone else.
+4. **Spend.** Gold is the only currency: dig, turn tunnels into rooms, upgrade.
+
+After raids 2 and 4 the Core sinks: three more rows of rock open below, and the player picks one of two grounds for them.
+
+## The maze
+
+- 7 cells wide. Starts 6 rows deep, then 9, then 12. The player swipes to scroll it.
+- Tap rock to dig. Tap far rock to see a route and its price. Hold a room, then drag, to move it.
+- Boulders can't be dug. A path from gate to Core must exist before a raid starts.
+- Heroes carry torches and get lost in dead ends, so a longer, more confusing maze is a defense in itself.
+
+| Ground | Effect on rooms built there |
+| --- | --- |
+| Flooded Caves | Heroes move a third slower |
+| Crystal Halls | Traps reset twice as fast |
+| Bone Yard | Monsters hit 40% harder |
+| The Furnace | Fire and imps burn 60% hotter |
+
+## Rooms and what lives in them
+
+| Room | Holds | Behavior |
+| --- | --- | --- |
+| Monster Den | Goblin | Hits hard. Runs out for dropped gear |
+| | Slime | Never leaves. Holds heroes longest |
+| | Fire Imp | Burns a whole room. Chases runners, thieves furthest |
+| Trap Hall | Spikes | Double damage after a slime |
+| | Poison | Keeps hurting for 5 seconds |
+| | Fire | Triple damage after poison |
+| Vault | Gold | Rogues rob it instead of going for the Core. All heroes drop more gold |
+
+One monster per run is the **champion** (Grub the goblin, Puddle the slime or Cinder the imp). It has a name, levels of its own and room for up to three pieces of gear. Nobody dies for good: monsters are knocked out and recover.
+
+## Heroes
+
+| Hero | What it does | Answer |
+| --- | --- | --- |
+| Rogue | Steals gold from a vault or the Core, then runs for the gate. Catch it and the gold comes back | Monsters, especially imps. Dodges traps |
+| Knight | Goes straight and shoves past monsters | Traps |
+| Mage | Senses the Core and never gets lost | Fight or trap it |
+| Cleric | Heals everyone near it | Split it off or beat it first |
+| Dame Aurelia | Armored boss of raid 6. Smashes the first trap, and each kind fools her only once | Several kinds of trap |
+
+Heroes who reach the Core get away and come back tougher, by name. There are 14 kinds of gear. Heroes visibly carry it, drop it when beaten, and the first monster to reach it wears it. Spares are sold.
+
+## How hard it is
+
+The game measures the player's dungeon when a raid is announced, then sets the three parties against it, so building always helps but never makes a run trivial. The numbers are in the block starting `const LO=` in `src/engine.js`. The boss's level is mostly fixed (80%) so that a strong dungeon is rewarded.
+
+## Decisions the owner has made
+
+- A **roguelite tower defense**, not an idle game. No offline earnings.
+- Building a **maze** with rooms that can be moved, not a fixed 3 by 3 floor.
+- "A Diablo, an RPG, just from the other side."
+- **One maze that grows downward and scrolls**, not separate floors to switch between.
+- **Less on screen.** One question on the home screen, and the same for the fight and after-raid screens.
+- What happens after a raid is a **pop-up**, so it can't be mistaken for another round.
+- Building during a fight stays, with a pause.
+
+## Not decided
+
+- What the iPhone app is built with. Nothing native exists yet.
+- How it makes money, and the target player.
+- What carries over between runs, beyond the champion unlocks.
+- The final look. The wine, peach and aqua art is the prototype's.
