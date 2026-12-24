@@ -23,6 +23,21 @@ Test 11 has not been played by the owner yet. The question it should answer: **i
 | Always the easiest party | 6 of 20, measured just before the last small change |
 | Monsters only | 1 of 20, measured just before the last small change |
 
+## From simulated runs on test 12
+
+12 runs each, before and after the new hero, monster, trap, grounds and gear. With 12 runs, two or three wins either way is noise.
+
+| Style | Test 11 | Test 12 |
+| --- | --- | --- |
+| Like the owner's winning run | 4 of 12 | 5 of 12 |
+| Human | 6 of 12 | 2 of 12 |
+| Always the easiest party | 3 of 12 | 5 of 12 |
+| Always the hardest party | 2 of 12 | 2 of 12 |
+| Monsters only | 0 of 12 | 0 of 12 |
+| Traps only | 4 of 12 | 3 of 12 |
+
+The simulated players pick who lives in a room at random, so some of their dens are now bats and some of their traps are trapdoors, and neither does anything to the boss. That is the likeliest reason the "human" style loses more boss fights. A person can choose not to do that. Whether they see that they should is a question for a playtest.
+
 Also: 600 random raids with no stuck fight, 11,970 far-dig routes with none wrong, and 61 frames a second in a desktop browser at phone size.
 
 ## Never tested
@@ -31,6 +46,8 @@ Also: 600 random raids with no stuck fight, 11,970 far-dig routes with none wron
 - Anyone who hasn't seen the game before.
 
 ## Ideas that failed, and why
+
+- **A trapdoor that drops the boss too.** She walked every trap twice. Wins went from about 4 in 12 to 10 in 12 in three play styles, so she steps over it.
 
 - **Separate floors with up and down arrows.** Harder to read and to play than one maze that scrolls.
 - **Several currencies.** Gold alone was enough.

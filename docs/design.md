@@ -1,4 +1,6 @@
-# Design as of test 11 (18 December 2026)
+# Design as of test 12 (24 December 2026)
+
+Test 12 adds a hero, a monster, a trap, three grounds, two pieces of gear and a Spend all button. The owner has not played it yet, so everything marked **new** below is a proposal until he has.
 
 ## In one paragraph
 
@@ -9,7 +11,7 @@ You are a dungeon. Heroes come in through the gate looking for your Core. You di
 1. **Choose who gets in.** Three parties, each showing its type, likely hearts lost, and the gear it carries. Harder parties carry more. Tapping one opens the doors.
 2. **Fight.** Three waves, with an upgrade picked between them. Pause, 1x, 2x or 4x. One power: Cave-in, which drops rocks on a spot and blocks it (14 seconds to recharge). Building works during the fight.
 3. **After the raid.** One pop-up shows what happened and who took which gear, with the choice to move a piece to someone else.
-4. **Spend.** Gold is the only currency: dig, turn tunnels into rooms, upgrade.
+4. **Spend.** Gold is the only currency: dig, turn tunnels into rooms, upgrade. **New:** a Spend all button beside the question buys upgrades for the busiest rooms in one tap, and Undo takes it back.
 
 After raids 2 and 4 the Core sinks: three more rows of rock open below, and the player picks one of two grounds for them.
 
@@ -26,6 +28,9 @@ After raids 2 and 4 the Core sinks: three more rows of rock open below, and the 
 | Crystal Halls | Traps reset twice as fast |
 | Bone Yard | Monsters hit 40% harder |
 | The Furnace | Fire and imps burn 60% hotter |
+| The Gloom (**new**) | Torches burn half again as fast |
+| Mushroom Grotto (**new**) | Poison bites 60% harder |
+| Gold Vein (**new**) | Vaults pay half again as much |
 
 ## Rooms and what lives in them
 
@@ -34,9 +39,11 @@ After raids 2 and 4 the Core sinks: three more rows of rock open below, and the 
 | Monster Den | Goblin | Hits hard. Runs out for dropped gear |
 | | Slime | Never leaves. Holds heroes longest |
 | | Fire Imp | Burns a whole room. Chases runners, thieves furthest |
+| | Bat (**new**, from Core level 4) | Weak, but every bite takes 7% off a hero's torch, so heroes get lost in the dark sooner. Does nothing to the boss |
 | Trap Hall | Spikes | Double damage after a slime |
 | | Poison | Keeps hurting for 5 seconds |
 | | Fire | Triple damage after poison |
+| | Trapdoor (**new**, from Core level 4) | Drops a hero back at the way in, once per hero, and they walk the whole maze again. Resets three times slower than other traps. Rogues dodge it and the boss steps over it |
 | Vault | Gold | Rogues rob it instead of going for the Core. All heroes drop more gold |
 
 One monster per run is the **champion** (Grub the goblin, Puddle the slime or Cinder the imp). It has a name, levels of its own and room for up to three pieces of gear. Nobody dies for good: monsters are knocked out and recover.
@@ -49,9 +56,10 @@ One monster per run is the **champion** (Grub the goblin, Puddle the slime or Ci
 | Knight | Goes straight and shoves past monsters | Traps |
 | Mage | Senses the Core and never gets lost | Fight or trap it |
 | Cleric | Heals everyone near it | Split it off or beat it first |
+| Barbarian (**new**, from raid 4) | Smashes any trap it walks into, which jams it for 6 seconds, and stays to fight every monster until one of them drops | Monsters that hit hard. The mirror image of the knight |
 | Dame Aurelia | Armored boss of raid 6. Smashes the first trap, and each kind fools her only once | Several kinds of trap |
 
-Heroes who reach the Core get away and come back tougher, by name. There are 14 kinds of gear. Heroes visibly carry it, drop it when beaten, and the first monster to reach it wears it. Spares are sold.
+Heroes who reach the Core get away and come back tougher, by name. There are 16 kinds of gear. Barbarians drop the two new ones: the great axe (a monster hits everyone in its room) and the bone totem (a trap that can't be smashed, by barbarians or the boss, and hits harder). Heroes visibly carry it, drop it when beaten, and the first monster to reach it wears it. Spares are sold.
 
 ## How hard it is
 
