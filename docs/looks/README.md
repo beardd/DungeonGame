@@ -12,7 +12,7 @@ Each page is the same frozen moment of a raid, drawn three ways, so the looks ca
 
 ## The choice
 
-The owner picked **Old Map** on 25 December 2026. `old-map/` carries it to the rest of the game, still as pictures:
+The owner picked **Old Map** on 25 December 2026, and `src/page.html` now draws the game that way. `old-map/` holds the pictures that were used to agree it:
 
 | File | What it shows |
 | --- | --- |
@@ -42,4 +42,4 @@ node docs/looks/old-map/make.js && node docs/looks/shoot.js docs/looks/old-map
 - Only seen in desktop Chrome at phone size (390 by 760), not on a real iPhone.
 - Nothing moves. How each look holds up at 4x speed with many heroes on screen is unknown.
 - Paper Cut and Glow Cave were only tried on the fight screen.
-- Old Map is not in the game yet. `src/page.html` still draws the old look.
+- Old Map in the game has only been seen in desktop Chrome at phone size. Whether the ink lines and patterns stay smooth on a real iPhone at 4x speed is unknown.

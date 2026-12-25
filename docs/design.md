@@ -74,10 +74,11 @@ The game measures the player's dungeon when a raid is announced, then sets the t
 - **Less on screen.** One question on the home screen, and the same for the fight and after-raid screens.
 - What happens after a raid is a **pop-up**, so it can't be mistaken for another round.
 - Building during a fight stays, with a pause.
+- The look is **Old Map**: a hand-inked dungeon map on parchment, with thin ink outlines, pale washes of colour and an inked pattern for each ground. Picked on 25 December 2026 from three mock-ups in `docs/looks/`.
 
 ## Not decided
 
 - What the iPhone app is built with. Nothing native exists yet.
 - How it makes money, and the target player.
 - What carries over between runs, beyond the champion unlocks.
-- The final look. The wine, peach and aqua art is the prototype's.
+- Whether the drawings themselves get redrawn. Today's monsters, heroes and traps are the prototype's shapes with the Old Map ink and wash applied by `inked()` in `src/page.html`.
