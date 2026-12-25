@@ -1,6 +1,6 @@
 # Dungeon Core
 
-A phone-first roguelite tower defense where **you are the dungeon**: "like a Diablo, an RPG, just from the other side". This repository holds the playable browser prototype (test 11), the simulated players that balance it, and the design decisions so far.
+A phone-first roguelite tower defense where **you are the dungeon**: "like a Diablo, an RPG, just from the other side". This repository holds the playable browser prototype (test 12, which adds to test 11 and has not been played by the owner), the simulated players that balance it, and the design decisions so far.
 
 Read before changing anything:
 
@@ -28,7 +28,7 @@ python3 build.py                      # build, and check the script parses
 node sim/fuzz.js                      # about 600 random raids; the last line must say "problems 0"
 node sim/bot.js winner,human 12       # play 12 whole runs in each style
 node sim/thieves.js                   # how many thieves escape or get caught
-node test/run.js                      # all browser tests; or name some: first-run later-raids new-player touch
+node test/run.js                      # all browser tests; or name some: first-run later-raids new-faces new-player touch
 ```
 
 - `fuzz.js` prints "cut off" lines when its random digging walls the Core in. Those are normal.
