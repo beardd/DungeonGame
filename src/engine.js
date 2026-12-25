@@ -15,14 +15,17 @@ const WHO={
   gob:{n:'Goblin',room:'den',pow:8,hp:42,at:1,d:'Hits hard. Runs out for dropped gear'},
   slime:{n:'Slime',room:'den',pow:3,hp:110,at:2,d:'Never leaves. Holds them longest'},
   imp:{n:'Fire Imp',room:'den',pow:4.6,hp:46,at:3,d:'Burns a whole room. Chases runners'},
+  bat:{n:'Bat',room:'den',pow:2.6,hp:64,at:4,d:'Blows out torches. Heroes get lost sooner'},
   spike:{n:'Spikes',room:'hall',pow:17,at:1,d:'Double damage after a slime'},
   poison:{n:'Poison',room:'hall',pow:4.8,at:2,d:'Keeps hurting for 5 seconds'},
-  fire:{n:'Fire',room:'hall',pow:12,at:3,d:'Triple damage after poison'}};
+  fire:{n:'Fire',room:'hall',pow:12,at:3,d:'Triple damage after poison'},
+  pit:{n:'Trapdoor',room:'hall',pow:5,at:4,d:'Drops a hero back at the way in'}};
 const HEROES={
   rogue:{n:'Rogue',hp:20,dps:3.2,gold:11,sp:.38,tor:.95,weak:'Want gold. They grab it and run for the way out. Dodge traps.'},
   knight:{n:'Knight',hp:27,dps:4,gold:16,sp:.5,tor:1.05,weak:'Go straight and shove past monsters. Use traps.'},
   mage:{n:'Mage',hp:20,dps:4.8,gold:14,sp:.44,tor:3,weak:'Sense the Core and never get lost. Fight or trap them.'},
   cleric:{n:'Cleric',hp:22,dps:2.6,gold:17,sp:.46,tor:1.3,weak:'Mend everyone near them. Split them off or beat them first.'},
+  barb:{n:'Barbarian',hp:30,dps:6.2,gold:18,sp:.48,tor:1.2,weak:'Smash traps and fight every monster to the end. Use monsters that hit hard.'},
   boss:{n:'Dame Aurelia',hp:80,dps:10.5,gold:260,sp:.66,tor:99,weak:'Armored, so use traps. Smashes the first one, and each kind only fools her once.'}};
 const anyT=(Q,t)=>Q.S.map.some(r=>r?.t==t),next=(Q,k)=>(Q.waves[Q.wave+1]||[]).filter(x=>x==k).length;
 // ok(Q): could this help in the next wave? More than 1 means it suits what is coming.
@@ -50,6 +53,8 @@ const GEAR={
   snuff:{n:'Candle snuffer',from:'mage',on:'any',d:q=>`Takes ${q>1?5:2.5} s off every torch that passes`},
   book:{n:'Spell book',from:'mage',on:'any',d:q=>`This room and the next ones hit ${q>1?50:25}% harder`},
   bell:{n:'Holy bell',from:'cleric',on:'den',d:q=>`Heals, and wakes itself ${q>1?'fast ':''}after a knockout`},
+  axe:{n:'Great axe',from:'barb',on:'den',d:q=>`Hits everyone in the room${q>1?', 30% harder':''}`},
+  totem:{n:'Bone totem',from:'barb',on:'hall',d:q=>`Can\u2019t be smashed, and hits ${q>1?50:25}% harder`},
   halo:{n:'Cracked halo',from:'cleric',on:'den',d:q=>`Every ${q>1?3:6} heroes it helps beat mend a heart`}};
 const gq=(r,k)=>r?.g?r.g.reduce((a,x)=>x.k==k?Math.max(a,x.q):a,0):0;
 const fits=(r,k)=>!!r&&!!r.w&&(GEAR[k].on=='any'||GEAR[k].on==r.t);
@@ -60,21 +65,26 @@ const CHAMPS={gob:{n:'Grub',d:'A goblin. Hits hard, one hero at a time',t:['Gobl
 const champNeed=l=>l*l*2+4*l,champTitle=c=>CHAMPS[c.w].t[c.l>=7?3:c.l>=5?2:c.l>=3?1:0];
 const slots=(S,r)=>r.champ?S.champ.l>=5?3:S.champ.l>=3?2:1:1;
 // Heroes who reach the Core get away, and come back.
-const NAMES={rogue:['Nim','Wren','Sly Petra','Corbin'],knight:['Sir Odo','Dame Isolde','Sir Bram','Garrick'],mage:['Elowen','Old Tamsin','Fennick','Maudlin'],cleric:['Brother Pell','Sister Ode','Father Quill','Novice Ash']};
+const NAMES={rogue:['Nim','Wren','Sly Petra','Corbin'],knight:['Sir Odo','Dame Isolde','Sir Bram','Garrick'],mage:['Elowen','Old Tamsin','Fennick','Maudlin'],cleric:['Brother Pell','Sister Ode','Father Quill','Novice Ash'],barb:['Ulf','Brakka','Red Hild','Torvald']};
 // The one power: rocks fall on a spot, hurt whoever is under them and block the way for a while.
+// Bats take a bite out of a torch with every swoop. A barbarian jams a trap for a while. A trapdoor takes longer to reset.
+const BAT=.07,JAM=6,PITWAIT=3;
 const CAVE={time:4,wait:14,hit:.3,boss:.08};
 // Bigger crowds of weaker heroes, further apart: waves last long enough to act in.
 const CROWD=1.5,FRAIL=.75,GAP=1.6;
 const HPG=1.19,DG=1.15,DEAD=1.7,PURSE=[1.4,1.7,2.1,2.5,3,3],RESET=2.2,
-  HOLD={gob:2.6,slime:4.5,imp:2.6},LOSTPAY=.15,WINDOW=5,CHAIN=.25,SURPRISE=1.75,FRESH=3,MEMORY=4;
+  HOLD={gob:2.6,slime:4.5,imp:2.6,bat:3.2},LOSTPAY=.15,WINDOW=5,CHAIN=.25,SURPRISE=1.75,FRESH=3,MEMORY=4;
 // Each floor below has its own ground.
 const FLOORS=[{n:'The Cellar',d:'Plain rock'},
   {n:'Flooded Caves',d:'Water slows every hero by a third',sp:1.33},
   {n:'Crystal Halls',d:'Traps reset twice as fast',reset:.5},
   {n:'Bone Yard',d:'Monsters hit 40% harder',mon:1.4},
-  {n:'The Furnace',d:'Fire and imps burn 60% hotter',fire:1.6,imp:1.6}];
+  {n:'The Furnace',d:'Fire and imps burn 60% hotter',fire:1.6,imp:1.6},
+  {n:'The Gloom',d:'Torches burn half again as fast',tor:.67},
+  {n:'Mushroom Grotto',d:'Poison bites 60% harder',psn:1.6},
+  {n:'Gold Vein',d:'Vaults pay half again as much',rich:1.5}];
 const flAt=(S,i)=>FLOORS[S.floors?.[fo(i)]||0],holdOf=(S,w,i)=>HOLD[w]*(w=='slime'&&flAt(S,i).slime||1)*(1+.6*gq(S.map[i],'shield'));
-const below=S=>{const R=rng(S.seed*31+5),a=[1,2,3,4];for(let i=4;i-->1;){const j=Math.floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a.filter(k=>!S.floors.includes(k)).slice(0,2)};
+const below=S=>{const R=rng(S.seed*31+5),a=FLOORS.map((_,k)=>k).slice(1);for(let i=a.length;i-->1;){const j=Math.floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a.filter(k=>!S.floors.includes(k)).slice(0,2)};
 const LV=l=>Math.pow(1.22,l-1)*Math.pow(2,Math.floor(l/5));
 const coreMul=c=>Math.pow(1.2,c-1),maxLv=c=>3*c+1;
 const upCost=r=>Math.round(PIECES[r.t].base*.9*Math.pow(1.52,r.l-1));
@@ -86,16 +96,16 @@ const coreAt=S=>S.map.findIndex(r=>r?.t=='core'),champAt=S=>S.map.findIndex(r=>r
 const exits=(S,i)=>near(i).filter(j=>S.map[j]&&S.doors[dk(i,j)]);
 function dists(S,from){const d=Array(SIZE).fill(Infinity);if(from<0)return d;d[from]=0;const q=[from];for(const i of q)for(const j of exits(S,i))if(d[j]==Infinity){d[j]=d[i]+1;q.push(j)}return d}
 function roomStat(S,i,core=S.core){const r=S.map[i];if(!r||!PIECES[r.t])return{};const m=LV(r.l),cm=coreMul(core),F=flAt(S,i),ch=r.champ?1+.2*(S.champ.l-1):1;
-  if(r.t=='vault')return{cap:2+Math.floor((r.l-1)/2),bonus:.3*(1+.25*(r.l-1))*Math.pow(1.4,Math.floor(r.l/5))};
+  if(r.t=='vault')return{cap:2+Math.floor((r.l-1)/2),bonus:.3*(1+.25*(r.l-1))*Math.pow(1.4,Math.floor(r.l/5))*(F.rich||1)};
   if(r.t=='den')return{pow:WHO[r.w].pow*m*cm*ch*(F.mon||1)*(r.w=='imp'&&F.imp||1),hp:WHO[r.w].hp*m*cm*ch*(r.champ?1.6:1)*(1+gq(r,'plate')),fed:gq(r,'bell')>0};
-  if(r.t=='hall')return{pow:WHO[r.w].pow*m*cm*(r.w=='fire'&&F.fire||1),reset:RESET*(F.reset||1)/(1+gq(r,'picks'))};return{}}
+  if(r.t=='hall')return{pow:WHO[r.w].pow*m*cm*(r.w=='fire'&&F.fire||1)*(r.w=='poison'&&F.psn||1),reset:RESET*(r.w=='pit'?PITWAIT:1)*(F.reset||1)/(1+gq(r,'picks'))};return{}}
 // each further vault adds half as much as the one before
 const goldMul=S=>(1+S.map.map((r,i)=>r?.t=='vault'?roomStat(S,i).bonus:0).filter(Boolean).sort((a,b)=>b-a).reduce((a,b,k)=>a+b*Math.pow(.5,k),0));
 // one torch has to last all the way down
 const TORCH=10.5,torch=(k,lure)=>HEROES[k].tor*TORCH*Math.pow(1.055,lure);
 const last6=S=>S.raids>=RAIDS-1,needGrow=S=>S.floors.length<=GROW.filter(g=>S.raids>=g).length;
 // Three parties, one question. The further down the list, the tougher they are and the more gear they leave.
-function cards(S){if(S.raids<3&&!S.old||last6(S))return[];const R=rng(S.seed*1013+S.raids*77+7),k=S.raids>2?['rogue','knight','mage','cleric']:['rogue','knight','mage'];for(let i=k.length;i-->1;){const j=Math.floor(R()*(i+1));[k[i],k[j]]=[k[j],k[i]]}return[0,1,2].map(n=>({lead:(S.lead||k)[n],n,gear:n+1}))}
+function cards(S){if(S.raids<3&&!S.old||last6(S))return[];const R=rng(S.seed*1013+S.raids*77+7),k=S.raids>2?['rogue','knight','mage','cleric','barb']:['rogue','knight','mage'];for(let i=k.length;i-->1;){const j=Math.floor(R()*(i+1));[k[i],k[j]]=[k[j],k[i]]}return[0,1,2].map(n=>({lead:(S.lead||k)[n],n,gear:n+1}))}
 // How tough each party is. Scouts look at the dungeon the moment a raid is announced and pick a strength that would
 // cost about AIM hearts as it stands. Whatever you build after that makes it easier. LO rises whether you build or not,
 // and HI lets a strong dungeon pull ahead. REACT: practice raids never upgrade mid-wave or drop a cave-in; people do.
@@ -115,8 +125,8 @@ function party(seed,boss,raids=9,card,many=1,deep){if(boss)return[['rogue','knig
   if(!card&&raids==0)return[['rogue','rogue'],['rogue','rogue'],['rogue','rogue','rogue']];
   if(!card&&raids==1)return[['knight'],['knight'],['knight','knight']];
   if(!card&&raids==2)return[['rogue','rogue','rogue'],['rogue','rogue','rogue'],['rogue','rogue','rogue','rogue','rogue']];
-  const lead=card?card.lead:'rogue',R=rng(seed*7919+raids*101+lead.length*31),w={rogue:3,knight:1,mage:1,cleric:deep?.7:0},cnt=many*CROWD;w[lead]=11;
-  const pick=()=>{let x=R()*(w.rogue+w.knight+w.mage+w.cleric);for(const k in w)if((x-=w[k])<0)return k;return'rogue'};
+  const lead=card?card.lead:'rogue',R=rng(seed*7919+raids*101+lead.length*31),w={rogue:3,knight:1,mage:1,cleric:deep?.7:0,barb:deep?.6:0},cnt=many*CROWD;w[lead]=11;
+  const pick=()=>{let x=R()*(w.rogue+w.knight+w.mage+w.cleric+w.barb);for(const k in w)if((x-=w[k])<0)return k;return'rogue'};
   return[0,1,2].map(i=>Array.from({length:Math.round((2+(i>0)+CREW[Math.min(raids,4)])*cnt)},(_,n)=>n?pick():lead))}
 // Where would this hero go next? pure=true gives the plain instinct, for drawing routes.
 function choose(N,h,R,pure){const{S}=N;if(h.bag!=null){const b=exits(S,h.c).sort((a,b)=>N.dg[a]-N.dg[b])[0]??-1;return b===N.block?-3:b}const all=exits(S,h.c).filter(j=>!h.vis[j]),op=N.block==null?all:all.filter(j=>j!==N.block);
@@ -157,7 +167,7 @@ const vetGear=(Q,v)=>{const a=Object.keys(GEAR).filter(g=>GEAR[g].from==v.k);ret
 function chain(Q,h,w,i){if(Q.time-h.cAt>WINDOW*(Q.rel.has('grudge')?2:1))h.kinds=[];h.cAt=Q.time;if(!h.kinds.includes(w)){h.kinds.push(w);for(let b=gq(Q.S.map[i],'book');b-->0;)h.kinds.push(w+b);const n=h.kinds.length;if(n>1){Q.links++;Q.long=Math.max(Q.long,n);Q.ev.push({e:'chain',h,n})}}return 1+CHAIN*(Q.boons.includes('react')?2:1)*(h.kinds.length-1)}
 const combo=(Q,h,n)=>{Q.combos[n]=(Q.combos[n]||0)+1;Q.ev.push({e:'combo',h,n})};
 // what a room's blow is worth against this hero, all bonuses counted
-function worth(Q,h,i,w){const g=w=='cave'?null:Q.S.map[i];let m=chain(Q,h,w,i);if(g)h.hitBy[i]=1;const dg=gq(g,'dagger');if(dg&&Q.R()<(dg>1?.34:.2)){m*=3;Q.ev.push({e:'crit',h})}if(h.sur===i)m*=Q.paint[i]?1.45:SURPRISE;if(w=='spike'&&h.slimed>Q.time){m*=2;combo(Q,h,'Pinned')}if(w=='fire'&&h.pleft>0){m*=3;combo(Q,h,'Blaze')}else if(w=='fire'&&h.slimed>Q.time&&Q.rel.has('ember')){m*=3;combo(Q,h,'Grease fire')}if(w=='gob'&&Q.rel.has('toxic')){h.psn=Math.max(h.psn,Q.st[i].pow*.35);h.pleft=Math.max(h.pleft,4)}const sf=w!='cave'&&gq(g,'staff');if(sf){m*=1+.3*sf;if(!h.kinds.includes('flame'))h.kinds.push('flame');if(h.pleft>0){m*=3;combo(Q,h,'Blaze')}}if(h.k=='boss'&&h.met[w]!=null&&h.met[w]!==i)m*=.1;const hm=gq(g,'hammer');if(hm&&h.k=='knight')m*=(hm>1?1:.7)/.22;if(hm&&h.k=='boss')m*=hm>1?8:5;const ck=gq(g,'cloak');if(ck&&h.k=='rogue')m*=(ck>1?1.5:1)/.22;if(h.met[w]==null)h.met[w]=i;return m}
+function worth(Q,h,i,w){const g=w=='cave'?null:Q.S.map[i];let m=chain(Q,h,w,i);if(g)h.hitBy[i]=1;const dg=gq(g,'dagger');if(dg&&Q.R()<(dg>1?.34:.2)){m*=3;Q.ev.push({e:'crit',h})}if(h.sur===i)m*=Q.paint[i]?1.45:SURPRISE;if(w=='spike'&&h.slimed>Q.time){m*=2;combo(Q,h,'Pinned')}if(w=='fire'&&h.pleft>0){m*=3;combo(Q,h,'Blaze')}else if(w=='fire'&&h.slimed>Q.time&&Q.rel.has('ember')){m*=3;combo(Q,h,'Grease fire')}if(w=='gob'&&Q.rel.has('toxic')){h.psn=Math.max(h.psn,Q.st[i].pow*.35);h.pleft=Math.max(h.pleft,4)}const sf=w!='cave'&&gq(g,'staff');if(sf){m*=1+.3*sf;if(!h.kinds.includes('flame'))h.kinds.push('flame');if(h.pleft>0){m*=3;combo(Q,h,'Blaze')}}if(h.k=='boss'&&h.met[w]!=null&&h.met[w]!==i)m*=.1;const hm=gq(g,'hammer');if(hm&&h.k=='knight')m*=(hm>1?1:.7)/.22;if(hm&&h.k=='boss')m*=hm>1?8:5;const tm=gq(g,'totem');if(tm)m*=1+.25*tm;if(gq(g,'axe')>1)m*=1.3;const ck=gq(g,'cloak');if(ck&&h.k=='rogue')m*=(ck>1?1.5:1)/.22;if(h.met[w]==null)h.met[w]=i;return m}
 function hurt(Q,h,d,src,room){if(h.hp<=0)return;d*=.75+Q.R()*.5;if(src=='mon'&&h.k=='knight')d*=.22;if(src=='mon'&&h.k=='boss')d*=.1;if(src=='trap'&&h.k=='rogue')d*=.22;
   const real=Math.min(d,h.hp);if(room!=null)Q.dmg[room]=(Q.dmg[room]||0)+real;h.hp-=d;Q.ev.push({e:'hit',h,d,src});if(h.hp<=0)fall(Q,h,'kill',1,src)}
 function fall(Q,h,how,share,src){h.out=1;if(h.bag){Q.pot+=h.bag;Q.saved+=h.bag;Q.ev.push({e:'caught',h,g:h.bag});h.bag=0}if(h.gear)drop(Q,h);const b=Q.boons,g=HEROES[h.k].gold*PURSE[Math.min(Q.S.raids,5)]*Q.gm*share*(Q.card?1/CROWD:1)*(Q.q.gold||1)*(h.vet?2.5:1)*(how=='kill'&&Q.time-h.cAt<=WINDOW?1+.15*Math.max(0,h.kinds.length-1):1);Q.pot+=g;
@@ -168,9 +178,9 @@ function arrive(Q,h){const i=h.c,r=Q.S.map[i];const first=!h.vis[i];h.vis[i]=1;i
   if(h.bag!=null&&i==GATE){h.out=1;Q.stolen+=h.bag;const f=h.vet?{...h.vet,n:h.vet.n+1}:{k:h.k,n:1};Q.away.push(f);Q.fled.push(h.bag);Q.ev.push({e:'fled',h,g:h.bag});return}
   if(r.t=='core'&&h.bag==null){const thief=h.k=='rogue';if(!thief)h.out=1;Q.breach++;Q.hearts-=h.k=='boss'?99:1;if(h.k!='boss'&&!thief)Q.away.push(h.vet?{...h.vet,n:h.vet.n+1}:{k:h.k,n:1});Q.by[h.k]=Q.by[h.k]||{};Q.by[h.k].core=(Q.by[h.k].core||0)+1;(Q.through=Q.through||[]).push({k:h.k,walk:h.walk-1});Q.marks.push({c:h.prev,how:'breach'});Q.ev.push({e:'breach',h});if(Q.hearts<=0){Q.state='lost';return}if(thief){grab(Q,h);h.mode='stay';h.stay=.5}return}
   const sn=gq(r,'snuff');if(sn&&h.k!='boss'){h.torch-=2.5*sn;Q.ev.push({e:'snuff',h})}const ob=gq(r,'orb');if(ob)h.chill=Q.time+3*ob+.5;
-  if(r.t=='hall'&&!(Q.T[i]>0)){if(h.k=='boss'&&!h.smashed){h.smashed=1;Q.T[i]=1e9;Q.ev.push({e:'smash',i})}else{Q.T[i]=Q.st[i].reset*(Q.boons.includes('oil')?.5:1);Q.ev.push({e:'trap',i,w:r.w});const p=Q.st[i].pow*worth(Q,h,i,r.w);
-    if(r.w=='poison'){h.pAt=i;h.psn=Math.max(h.psn,p*(h.k=='rogue'?.22:1));h.pleft=Q.boons.includes('venom')?99:Math.max(h.pleft,5)}else hurt(Q,h,p,'trap',i);const bc=gq(r,'chain');if(bc)h.slimed=Math.max(h.slimed,Q.time+4*bc);if(h.out)return;if(Q.rel.has('echo'))h.echo=i}}
-  if(r.t=='den'&&!Q.D[i].ko&&Q.D[i].st=='home'){h.mode='fight';h.push=holdOf(Q.S,r.w,i)*(h.k=='rogue'?.5:1)*(h.k=='knight'&&!gq(r,'shield')?.12:1)*(h.k=='boss'&&gq(r,'shield')?1:1);if(r.w=='slime')h.slimed=Q.time+(h.k=='knight'?4:7);return}
+  if(r.t=='hall'&&!(Q.T[i]>0)){if(h.k=='boss'&&!h.smashed&&!gq(r,'totem')){h.smashed=1;Q.T[i]=1e9;Q.ev.push({e:'smash',i})}else if(h.k=='barb'&&!gq(r,'totem')){Q.T[i]=JAM;Q.ev.push({e:'jam',i})}else{Q.T[i]=Q.st[i].reset*(Q.boons.includes('oil')?.5:1);Q.ev.push({e:'trap',i,w:r.w});const p=Q.st[i].pow*worth(Q,h,i,r.w);
+    if(r.w=='poison'){h.pAt=i;h.psn=Math.max(h.psn,p*(h.k=='rogue'?.22:1));h.pleft=Q.boons.includes('venom')?99:Math.max(h.pleft,5)}else hurt(Q,h,p,'trap',i);const bc=gq(r,'chain');if(bc)h.slimed=Math.max(h.slimed,Q.time+4*bc);if(h.out)return;if(r.w=='pit'&&h.k!='boss'&&h.k!='rogue'&&h.bag==null&&!h.spun)h.spin=i;if(Q.rel.has('echo'))h.echo=i}}
+  if(r.t=='den'&&!Q.D[i].ko&&Q.D[i].st=='home'){h.mode='fight';h.push=holdOf(Q.S,r.w,i)*(h.k=='rogue'?.5:1)*(h.k=='knight'&&!gq(r,'shield')?.12:1)*(h.k=='barb'?99:1);if(r.w=='slime')h.slimed=Q.time+(h.k=='knight'?4:7);return}
   if(r.t=='vault'&&first&&h.bag==null&&!h.loot){h.loot=1;h.mode='stay';h.stay=h.k=='boss'?0:1;if(h.k!='rogue')Q.ev.push({e:'loot',h});else if(Q.N.left&&Q.N.left[i]>0){Q.N.left[i]--;grab(Q,h)}else Q.ev.push({e:'empty',h,i});if(Q.rel.has('mimic')){Q.ev.push({e:'bite',h,i});hurt(Q,h,11*LV(r.l)*coreMul(Q.S.core)*worth(Q,h,i,'mimic'),'mimic',i)}return}go(Q,h)}
 function go(Q,h){if(Q.S.map[h.c]?.t=='den')h.from=h.c;if(h.echo===h.c){const i=h.c,r=Q.S.map[i];h.echo=-1;Q.ev.push({e:'trap',i,w:r.w});if(r.w=='poison')h.pleft=Math.max(h.pleft,7);else hurt(Q,h,Q.st[i].pow*.6*worth(Q,h,i,r.w),'trap');if(h.out)return}
   if(h.spin===h.c){h.spin=-1;h.spun=1;Q.ev.push({e:'spin',h,i:h.c});h.c=GATE;h.prev=GATE-CW;h.stack=[];h.vis={[GATE]:1}}
@@ -193,7 +203,7 @@ function step(Q,dt){if(Q.state!='run')return;Q.time+=dt;for(const i in Q.T)Q.T[i
     settle(Q);Q.state=Q.wave>=2?'held':'pick';Q.cave=null;Q.N.block=null}}
 /* ---------- monsters with a life of their own ---------- */
 // goblins fetch, imps chase, slimes stay. How far each will go from home, in rooms.
-const FETCH=5,CHASE=3,HUNT=8,RUN={gob:.3,imp:.26,slime:.5};
+const FETCH=5,CHASE=3,HUNT=8,RUN={gob:.3,imp:.26,slime:.5,bat:.3};
 const dm=(Q,c)=>Q.N.dm[c]||(Q.N.dm[c]=dists(Q.S,c));
 const toward=(Q,a,b)=>{if(a===b)return a;const d=dm(Q,b);let n=-1,m=d[a];for(const j of exits(Q.S,a))if(d[j]<m&&j!==Q.N.block){m=d[j];n=j}return n};
 const touching=(h,c)=>!h.out&&h.mode!='wait'&&!h.enter&&(h.mode=='move'?(h.t<.6&&h.c===c||h.t>.4&&h.to===c):h.c===c);
@@ -219,8 +229,8 @@ function live1(Q,i,d,dt){const r=Q.S.map[i],w=r.w;
     for(const h of foes)d.hp-=h.dps*.45*dt;if(d.hp<=0){if(d.carry){Q.ground.push({...d.carry,c:d.c,by:null});d.carry=null}if(d.item)d.item.by=null;Object.assign(d,{ko:1,rest:0,st:'home',c:i,to:i,t:0,goal:null,item:null});Q.kos++;Q.ev.push({e:'ko',i});return}
     d.t+=dt/RUN[w]*(foes.length?.8:1);if(d.t>=1||d.c===d.to){d.c=d.to;d.t=0;reach(Q,i,d,w);if(d.st!='home')step1(Q,i,d,w)}
     d.cd-=dt;if(d.cd<=0&&foes.length){d.cd=.55/(1+.35*gq(r,'boots'));Q.ev.push({e:'swing',i});bite(Q,i,w,w=='imp'?foes:[foes[0]],w=='imp'?1:.7)}return}
-  d.cd-=dt;if(d.cd>0)return;if(!guests.length){d.cd=0;return}d.cd+=.55/(1+.35*gq(r,'boots'));Q.ev.push({e:'swing',i});bite(Q,i,w,w=='imp'?guests:[guests[0]],1)}
-function bite(Q,i,w,list,m){const p=Q.st[i].pow*(Q.boons.includes('rally')?1.5:1)*m;for(const h of list){if(w=='slime')h.slimed=Q.time+6;hurt(Q,h,p*worth(Q,h,i,w),'mon',i)}}
+  d.cd-=dt;if(d.cd>0)return;if(!guests.length){d.cd=0;return}d.cd+=.55/(1+.35*gq(r,'boots'));Q.ev.push({e:'swing',i});bite(Q,i,w,w=='imp'||gq(r,'axe')?guests:[guests[0]],1)}
+function bite(Q,i,w,list,m){const p=Q.st[i].pow*(Q.boons.includes('rally')?1.5:1)*m;for(const h of list){if(w=='slime')h.slimed=Q.time+6;if(w=='bat'&&h.k!='boss'&&h.bag==null){h.torch-=h.tmax*BAT;Q.ev.push({e:'snuff',h})}hurt(Q,h,p*worth(Q,h,i,w),'mon',i)}}
 // is there something worth leaving home for?
 function think(Q,i,d,w){const D=dm(Q,i);d.goal=null;
   if(w=='gob'){if(d.carry){d.goal=homeFor(Q,d.c,d.carry.x);if(d.goal<0){sell(Q,d.carry,d.c);d.carry=null}else return true}
@@ -278,6 +288,8 @@ const A={
   place(S,i,t,pref){const r=S.map[i];if(t=='tun')return A.dig(S,i,pref);if(S.rock?.[i])return'Solid rock. Dig around it';if(r?r.t!='tun':!near(i).some(j=>S.map[j]))return'Pick a tunnel, or rock beside your dungeon';const c=digCost(S,t,fo(i));if(S.gold<c)return'Not enough gold';S.gold-=c;S.map[i]={t,l:1,spent:c,...(t=='den'?{w:'gob'}:t=='hall'?{w:'spike'}:{})};tag(S,i);stamp(S,i);if(!r)A.join(S,i,pref);S.L.built[t]=(S.L.built[t]||0)+1;return''},
   kind(S,i,w){const r=S.map[i];if(!r||!r.w||WHO[w]?.room!=r.t)return'That does not fit there';if(r.champ)return'Your champion stays who they are';if(S.core<WHO[w].at)return'Not yet';r.w=w;stamp(S,i);S.L.kinds=(S.L.kinds||0)+1;return''},
   up(S,i){const r=S.map[i];if(!r||!PIECES[r.t]||r.t=='tun')return'Nothing to upgrade';if(r.l>=maxLv(S.core))return'That\u2019s as high as it goes until after this raid';const c=upCost(r);if(S.gold<c)return'Not enough gold';S.gold-=c;r.spent=(r.spent||0)+c;r.l++;return''},
+  // spend what is left on upgrades: the busiest rooms first, the champion ahead of the rest
+  auto(S,steps=[]){let n=0;for(;;){let b=-1,v=0;S.map.forEach((r,i)=>{if(!r||!PIECES[r.t]||r.t=='tun'||r.l>=maxLv(S.core))return;const c=upCost(r);if(c>S.gold)return;const s=((steps[i]||0)+1)*(r.champ?1.5:1)*(r.t=='vault'?.5:1)/c;if(s>v){v=s;b=i}});if(b<0)return n;A.up(S,b);n++}},
   wall(S,a,b){if(!S.map[a]||!S.map[b]||!near(a).includes(b))return'Those rooms are not side by side';const k=dk(a,b);if(S.doors[k])delete S.doors[k];else S.doors[k]=1;S.L.walls++;return''},
   move(S,i,j,pref){const a=S.map[i],b=S.map[j];if(!a||i==j)return'Nothing to move';if(S.rock?.[j])return'Solid rock. Build around it';if(a.t=='gate'||b?.t=='gate')return'The way in can\u2019t move';if(!open(S,j))return'Solid bedrock. The Core has to sink first';if(b){S.map[i]=b;S.map[j]=a;stamp(S,i);stamp(S,j)}else{if(!near(j).some(n=>S.map[n]&&n!=i))return'Rooms must touch your dungeon';S.map[i]=null;A.cut(S,i);S.map[j]=a;stamp(S,j);A.join(S,j,pref)}S.L.moves++;return''},
   clear(S,i){const r=S.map[i];if(!r||!PIECES[r.t]||r.champ)return'That has to stay';S.gold+=r.spent||0;if(r.t=='tun'){S.map[i]=null;A.cut(S,i)}else{S.map[i]={t:'tun',l:1,spent:0};tag(S,i)}return''},

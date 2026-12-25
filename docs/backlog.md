@@ -19,4 +19,17 @@ Suggestions, not decisions. The owner picks. Roughly in order of how much they'd
 | Art direction: two or three looks on the same screen | `src/art.js`, page colors | Now, as pictures only |
 | Market check: names, prices and how similar games earn | `docs/` | Now |
 
+## Fresh ideas, not built
+
+Pitches from the test 12 thread. None changes a decision in `docs/design.md`.
+
+| Idea | Why it could be fun | Cost |
+| --- | --- | --- |
+| A second power, chosen at the start of a run: Blackout (every torch gutters for a few seconds) or War horn (every monster leaves its room and charges) | More to do while watching, which is the open question | Engine and one button |
+| Monsters that branch at level 5: Goblin into Brute or Looter, Slime into Split or Acid | A choice the player remembers and tells people about | Engine, art, one pop-up |
+| A different boss each run: the Archmage who lights the whole maze, the Thief King who robs every vault on the way | A reason to build differently next run | Engine, art |
+| Wanted posters: a hero who got away twice gets a face, a name and a bounty | Makes the "they come back tougher" rule visible | Mostly page |
+| Weather on a raid: a storm halves torches, a festival doubles gold and crowds | Cheap variety in the "who do you let in" choice | Engine numbers |
+| A daily dungeon: the same seed for everyone, one try | A reason to open the game tomorrow | Needs the play-again decision first |
+
 `src/engine.js` and `src/page.html` are each one file with long lines, so two pieces of work editing the same one at once will clash. Run those one after another, or split the engine into smaller files first.
