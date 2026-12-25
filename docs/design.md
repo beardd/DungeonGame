@@ -1,15 +1,17 @@
-# Design as of test 12 (24 December 2026)
+# Design as of test 13 (25 December 2026)
+
+Test 13 adds lure cards and a second power, Fool's gold. The owner asked for both to be built as a trial and has not played them yet. They are marked **test 13** below and are not on the live prototype.
 
 Test 12 adds a hero, a monster, a trap, three grounds, two pieces of gear and a Spend all button. The owner has not played it yet, so everything marked **new** below is a proposal until he has.
 
 ## In one paragraph
 
-You are a dungeon. Heroes come in through the gate looking for your Core. You dig a maze, fill it with monsters and traps, choose which party to let in, and watch your monsters fight, chase thieves and put on the gear heroes drop. A run is six raids and ends with the boss, Dame Aurelia. Lose 10 hearts and the run is over.
+You are a dungeon. Heroes come in through the gate looking for your Core. You dig a maze, fill it with monsters and traps, choose which party to lure in, and watch your monsters fight, chase thieves and put on the gear heroes drop. A run is six raids and ends with the boss, Dame Aurelia. Lose 10 hearts and the run is over.
 
 ## One raid
 
-1. **Choose who gets in.** Three parties, each showing its type, likely hearts lost, and the gear it carries. Harder parties carry more. Tapping one opens the doors.
-2. **Fight.** Three waves, with an upgrade picked between them. Pause, 1x, 2x or 4x. One power: Cave-in, which drops rocks on a spot and blocks it (14 seconds to recharge). Building works during the fight.
+1. **Choose who you lure in.** It is a bet: the hearts are the likely cost, the gear is what your monsters keep. Three parties, each showing its type, likely hearts lost and (**test 13**) the gear it carries by name, with fine pieces in gold. The card shows exactly what the party will bring. Harder parties carry more. Tapping the picture says what each piece does. Tapping the card opens the doors.
+2. **Fight.** Three waves, with an upgrade picked between them. Pause, 1x, 2x or 4x. Two powers, each with its own recharge. **Cave-in** drops rocks on a spot and blocks it (14 seconds). **Fool's gold** (**test 13**, 18 seconds) draws every hero within 4 rooms to a spot for 5 seconds. Each hero falls for it once. The boss and thieves on the run ignore it. New players get it from raid 3. Building works during the fight.
 3. **After the raid.** One pop-up shows what happened and who took which gear, with the choice to move a piece to someone else.
 4. **Spend.** Gold is the only currency: dig, turn tunnels into rooms, upgrade. **New:** a Spend all button beside the question buys upgrades for the busiest rooms in one tap, and Undo takes it back.
 

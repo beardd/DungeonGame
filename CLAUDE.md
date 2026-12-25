@@ -1,6 +1,6 @@
 # Dungeon Core
 
-A phone-first roguelite tower defense where **you are the dungeon**: "like a Diablo, an RPG, just from the other side". This repository holds the playable browser prototype (test 12, which adds to test 11 and has not been played by the owner), the simulated players that balance it, and the design decisions so far.
+A phone-first roguelite tower defense where **you are the dungeon**: "like a Diablo, an RPG, just from the other side". This repository holds the playable browser prototype (test 13, which adds lure cards and Fool's gold to test 12; not on the live page yet), the simulated players that balance it, and the design decisions so far.
 
 Read before changing anything:
 
@@ -17,7 +17,7 @@ Read before changing anything:
 | `src/engine.js` | Every rule of the game. No page code in it. Pass a seed and a raid repeats exactly (a seed of 0 counts as none, so `fuzz.js` totals vary a little). The page and the simulated players both run it |
 | `src/page.html` | Drawing, touch, sound, saving. Contains `/*ENGINE*/` and `/*ART*/`, filled in by the build |
 | `src/art.js` | SVG drawings of monsters, heroes and rooms |
-| `build.py` | Merges the three into `dist/index.html` (to publish) and `dist/test.html` (same page plus a `__t` test handle) |
+| `build.py` | Merges the three into `dist/index.html` (to publish) and `dist/test.html` (same page plus a `__t` test handle) and `dist/trial.html` (for a separate trial page: its own save, no lessons) |
 | `sim/` | Simulated players and random play |
 | `test/` | Browser tests at phone size, run with Playwright |
 
@@ -28,7 +28,7 @@ python3 build.py                      # build, and check the script parses
 node sim/fuzz.js                      # about 600 random raids; the last line must say "problems 0"
 node sim/bot.js winner,human 12       # play 12 whole runs in each style
 node sim/thieves.js                   # how many thieves escape or get caught
-node test/run.js                      # all browser tests; or name some: first-run later-raids new-faces new-player touch
+node test/run.js                      # all browser tests; or name some: first-run later-raids lures new-faces new-player touch
 ```
 
 - `fuzz.js` prints "cut off" lines when its random digging walls the Core in. Those are normal.
