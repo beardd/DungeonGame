@@ -1,9 +1,10 @@
 // node docs/looks/make.js
+// DC_ART=path/to/art.js picks another drawings file.
 // Writes three standalone mock-ups of the fight screen, one per look, next to this file.
 // They are pictures of one frozen moment, not the game: nothing in them is wired to src/engine.js.
 // The monsters, heroes and traps are the drawings in src/art.js, repainted for each look.
 const fs=require('fs'),path=require('path'),vm=require('vm'),here=__dirname;
-const ART=vm.runInNewContext(fs.readFileSync(path.join(here,'..','..','src','art.js'),'utf8')+';ART');
+const ART=vm.runInNewContext(fs.readFileSync(process.env.DC_ART||path.join(here,'..','..','src','art.js'),'utf8')+';ART');
 
 // ---- colour helpers
 const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
@@ -84,7 +85,7 @@ button.power{background:#f2b632;box-shadow:0 3px 0 #c98d1d}
 
 {id:'old-map',name:'Old Map',fonts:'IM+Fell+English+SC&family=IM+Fell+English:ital@0;1&family=Alegreya:wght@500;700',
  glowOf:()=>'#000',
- paint:(f,s)=>f?(lum(f)<.2?`fill="#2a1a12"`:`fill="${mix(f,'#f6ebcf',.38)}" stroke="#2a1a12" stroke-width="1.15" stroke-linejoin="round"`):`fill="none" stroke="${mix(s,'#2a1a12',.6)}" stroke-linecap="round"`,
+ paint:(f,s)=>f?(lum(f)<.2?`fill="#2a1a12"`:`fill="${mix(f,'#f6ebcf',.38)}" stroke="#2a1a12" stroke-width="${lum(f)>.95?.6:1.15}" stroke-linejoin="round"`):`fill="none" stroke="${mix(s,'#2a1a12',.6)}" stroke-linecap="round"`,
  torch:(x,y)=>`<circle cx="${x}" cy="${y}" r="27" fill="#e9b44c" opacity=".2"/><circle cx="${x}" cy="${y}" r="27" fill="none" stroke="#2a1a12" stroke-width=".8" stroke-dasharray="1.5 4" opacity=".7"/>`,
  defs:`<filter id="wob" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="3.2" xChannelSelector="R" yChannelSelector="G"/></filter>
 <filter id="rag" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".06" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="14" xChannelSelector="R" yChannelSelector="G"/></filter>
@@ -107,12 +108,12 @@ ${lines(25.5,'#f8efd6')}${ROOMS.map(([t,c,r])=>rect(c,r,40.5,5,`fill="${mix(wash
 <path d="M-5 45H${CX(3)-17}M${CX(3)+17} 45H395" stroke="#2a1a12" stroke-width="1.800" fill="none"/>${[18,60,98,236,300,352].map(tuft).join('')}${tree(40,.8)}${tree(268,1)}${tree(284,.7)}
 ${Array.from({length:12},(_,i)=>{const a=i*Math.PI/6;return `<path d="M${(CX(4)+31*Math.cos(a)).toFixed(1)} ${(CY(8)+31*Math.sin(a)).toFixed(1)}L${(CX(4)+(i%2?37:41)*Math.cos(a)).toFixed(1)} ${(CY(8)+(i%2?37:41)*Math.sin(a)).toFixed(1)}" stroke="#a8322a" stroke-width="1.4" stroke-linecap="round"/>`}).join('')}
 ${gate(L)}${boulders(L)}${people(L).replace(/<text[^]*$/,'')}</g>
-<text class="lab" x="384" y="350" text-anchor="end">Flooded Caves</text>${people(L).match(/<text[^]*$/)[0]}
+<text class="lab" x="384" y="350" text-anchor="end">Flooded Caves</text>${(people(L).match(/<text[^]*$/)||[''])[0]}
 <rect width="${W}" height="${SH}" filter="url(#stain)" opacity=".5" style="mix-blend-mode:multiply;pointer-events:none"/>`},
  css:`:root{--bg:#f1e4c3;--ink:#2a1a12;--paper:#f1e4c3}
 body{font-family:Alegreya,Georgia,serif;font-weight:500;color:var(--ink);font-size:17px;font-variant-numeric:lining-nums tabular-nums}
 header,footer{background:#ecdcb6;position:relative;z-index:1}header{border-bottom:1.5px solid var(--ink);box-shadow:0 4px 0 #ecdcb6,0 5px 0 var(--ink)}footer{border-top:1.5px solid var(--ink);box-shadow:0 -4px 0 #ecdcb6,0 -5px 0 var(--ink)}
-h1,h2{font-family:"IM Fell English SC",Georgia,serif;font-weight:400;letter-spacing:.3px}h1{font-size:25px}h2{font-size:29px}
+h1,h2{font-family:"IM Fell English SC",Georgia,serif;font-weight:400;letter-spacing:.3px}h1{font-size:25px}h2{font-size:29px}h2 .n{font-family:Alegreya,Georgia,serif;font-weight:700;font-size:.84em}
 button,.gold{background:transparent;border:1.5px solid var(--ink);border-radius:5px;font-size:17px}
 .coin{background:#d9a441;box-shadow:inset 0 0 0 1.5px #2a1a12}
 .heart{fill:#a8322a;stroke:#2a1a12;stroke-width:1.2}.pips i{background:transparent;box-shadow:inset 0 0 0 1.3px #2a1a12}.pips i.d{background:#2a1a12}.pips i.n{background:#f8efd6;box-shadow:0 0 0 2.5px #2a1a12}.pips i.b{background:#a8322a}.pips u{background:#2a1a12}
@@ -157,14 +158,16 @@ button.power{background:linear-gradient(90deg,#3a2a08,#241a06);border-color:#ffc
 .say{font-family:Outfit,sans-serif;font-weight:600;font-size:14px;fill:#fff;paint-order:stroke;stroke:#07060d;stroke-width:4px;stroke-linejoin:round;filter:drop-shadow(0 0 5px #b6ff5a)}.say.hit{fill:#ff8f6b;filter:drop-shadow(0 0 5px #ff5a3c)}`}];
 
 // ---- the page around the picture: same words and buttons in every look
-const page=L=>`<!DOCTYPE html>
+const pips=n=>[1,2,3,4,5,6].map(i=>`<i class="${i<n?'d':i==n?'n':''}${i==6?' b':''}"></i>${i==2||i==4?'<u></u>':''}`).join('');
+const page=(L,o={})=>page0(L,o).replace(/<h2>([^<]*)<\/h2>/g,(m,t)=>L.id=='old-map'?`<h2>${t.replace(/\d+/g,'<span class="n">$&</span>')}</h2>`:m);
+const page0=(L,o={})=>`<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Dungeon Core look: ${L.name}</title>
+<title>Dungeon Core look: ${L.name}${o.title?', '+o.title:''}</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=${L.fonts}&display=swap">
 <style>
 *{box-sizing:border-box;min-width:0}html,body{height:100%}
 body{margin:0;background:var(--bg);font-size:16px;line-height:1.3;font-variant-numeric:tabular-nums;overflow:hidden}
-#app{height:100%;max-width:520px;margin:0 auto;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+#app{position:relative;height:100%;max-width:520px;margin:0 auto;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
 h1,h2,p{margin:0;line-height:1}
 button{font:inherit;color:inherit;border:0;min-height:44px;padding:8px 14px;cursor:pointer}
 header{padding:10px 14px 8px;display:grid;gap:8px}
@@ -177,13 +180,15 @@ footer{padding:12px 14px 14px;display:grid;gap:10px}
 button.go{width:58px;display:grid;place-items:center}button.go svg{width:18px;height:18px}
 button.power{text-align:left;width:100%;padding:9px 14px}button.power b{display:block;font-size:18px}button.power span{display:block;font-size:14.5px;margin-top:2px}
 ${L.css}
+${o.css||''}
 </style></head><body>
 <div id="app">
-<header><div class="row"><h1>Dungeon Core</h1><span class="gold"><i class="coin"></i>3.28K</span><button>Menu</button></div>
-<div class="row stat"><svg viewBox="0 0 18 17" role="img" aria-label="Hearts"><path class="heart" d="M9 16C3 11 1 8 1 5a4 4 0 0 1 8-1.500A4 4 0 0 1 17 5c0 3-2 6-8 11z"/></svg><span>7/10</span><span class="pips" role="img" aria-label="Raid 5 of 6, the boss is next"><i class="d"></i><i class="d"></i><u></u><i class="d"></i><i class="d"></i><u></u><i class="n"></i><i class="b"></i></span><span>Raid 5 of 6</span></div></header>
-<svg id="scene" viewBox="0 0 ${W} ${SH}" preserveAspectRatio="xMidYMin slice" role="img" aria-label="Your dungeon during a raid: a goblin chases a thief, a knight stands on spikes, a mage heads for the Core"><defs>${L.defs}</defs>${L.scene(L)}</svg>
-<footer><div class="row"><h2>Wave 3 of 3</h2><button class="go" aria-label="Pause"><svg viewBox="0 0 18 18"><rect x="3" y="2" width="4.500" height="14" rx="1"/><rect x="10.500" y="2" width="4.500" height="14" rx="1"/></svg></button><button>4\u00d7</button></div>
-<button class="power"><b>Cave-in</b><span>Drop rocks on them and block the way</span></button></footer>
+<header><div class="row"><h1>Dungeon Core</h1><span class="gold"><i class="coin"></i>${o.gold||'3.28K'}</span><button>Menu</button></div>
+<div class="row stat"><svg viewBox="0 0 18 17" role="img" aria-label="Hearts"><path class="heart" d="M9 16C3 11 1 8 1 5a4 4 0 0 1 8-1.500A4 4 0 0 1 17 5c0 3-2 6-8 11z"/></svg><span>${o.hp||'7/10'}</span><span class="pips" role="img" aria-label="Raid ${o.raid||5} of 6">${pips(o.raid||5)}</span><span>Raid ${o.raid||5} of 6</span></div></header>
+<svg id="scene" viewBox="0 0 ${W} ${SH}" preserveAspectRatio="xMidYMin slice" role="img" aria-label="${o.alt||'Your dungeon during a raid: a goblin chases a thief, a knight stands on spikes, a mage heads for the Core'}"><defs>${L.defs}</defs>${L.scene(L)}</svg>
+${o.footer||`<footer><div class="row"><h2>Wave 3 of 3</h2><button class="go" aria-label="Pause"><svg viewBox="0 0 18 18"><rect x="3" y="2" width="4.500" height="14" rx="1"/><rect x="10.500" y="2" width="4.500" height="14" rx="1"/></svg></button><button>4\u00d7</button></div>
+<button class="power"><b>Cave-in</b><span>Drop rocks on them and block the way</span></button></footer>`}${o.over||''}
 </div></body></html>`;
 
-for(const L of LOOKS){fs.writeFileSync(path.join(here,L.id+'.html'),page(L));console.log('wrote',L.id+'.html')}
+module.exports={ART,X,LOOKS,CAST,SAY,page,repaint,mix,W,SH};
+if(require.main===module)for(const L of LOOKS){fs.writeFileSync(path.join(here,L.id+'.html'),page(L));console.log('wrote',L.id+'.html')}

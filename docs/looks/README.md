@@ -10,6 +10,19 @@ Each page is the same frozen moment of a raid, drawn three ways, so the looks ca
 
 `side-by-side.png` shows all three together.
 
+## The choice
+
+The owner picked **Old Map** on 25 December 2026. `old-map/` carries it to the rest of the game, still as pictures:
+
+| File | What it shows |
+| --- | --- |
+| `old-map/home.png` | The home screen, with a barbarian party on offer |
+| `old-map/after-raid.png` | The pop-up after a raid |
+| `old-map/new-ground.png` | The pop-up where the Core sinks and a ground is picked |
+| `old-map/everyone.png` | Every hero, monster, trap and ground, including the test 12 ones |
+
+The barbarian, bat and trapdoor come from the test 12 drawings. Until test 12 is on main, pass that file in: `DC_ART=path/to/art.js node docs/looks/old-map/make.js`.
+
 ## What is and isn't new
 
 - The monsters, heroes and traps are the drawings from `src/art.js`, repainted for each look. None of them has been redrawn yet.
@@ -21,10 +34,12 @@ Each page is the same frozen moment of a raid, drawn three ways, so the looks ca
 ```
 node docs/looks/make.js     # writes the three pages
 node docs/looks/shoot.js    # screenshots them at phone size (needs Playwright)
+node docs/looks/old-map/make.js && node docs/looks/shoot.js docs/looks/old-map
 ```
 
 ## Not tested
 
 - Only seen in desktop Chrome at phone size (390 by 760), not on a real iPhone.
 - Nothing moves. How each look holds up at 4x speed with many heroes on screen is unknown.
-- Only the fight screen. The home, after-raid and new-ground screens have not been tried in any of the looks.
+- Paper Cut and Glow Cave were only tried on the fight screen.
+- Old Map is not in the game yet. `src/page.html` still draws the old look.

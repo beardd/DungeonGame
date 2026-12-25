@@ -5,7 +5,7 @@
 <style>
 *{box-sizing:border-box;min-width:0}html,body{height:100%}
 body{margin:0;background:var(--bg);font-size:16px;line-height:1.3;font-variant-numeric:tabular-nums;overflow:hidden}
-#app{height:100%;max-width:520px;margin:0 auto;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+#app{position:relative;height:100%;max-width:520px;margin:0 auto;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
 h1,h2,p{margin:0;line-height:1}
 button{font:inherit;color:inherit;border:0;min-height:44px;padding:8px 14px;cursor:pointer}
 header{padding:10px 14px 8px;display:grid;gap:8px}
@@ -28,10 +28,11 @@ button,.gold{background:#fff8ea;border-radius:14px;box-shadow:0 3px 0 #d9c49c;fo
 button.go{background:#2f8f86;box-shadow:0 3px 0 #1f6660;color:#fff}button.go svg{fill:#fff}
 button.power{background:#f2b632;box-shadow:0 3px 0 #c98d1d}
 .say{font-family:Fredoka,sans-serif;font-weight:700;font-size:14px;paint-order:stroke;stroke:#3a2320;stroke-width:4px;stroke-linejoin:round;fill:#fff8ea}.say.hit{fill:#ffb35c}
+
 </style></head><body>
 <div id="app">
 <header><div class="row"><h1>Dungeon Core</h1><span class="gold"><i class="coin"></i>3.28K</span><button>Menu</button></div>
-<div class="row stat"><svg viewBox="0 0 18 17" role="img" aria-label="Hearts"><path class="heart" d="M9 16C3 11 1 8 1 5a4 4 0 0 1 8-1.500A4 4 0 0 1 17 5c0 3-2 6-8 11z"/></svg><span>7/10</span><span class="pips" role="img" aria-label="Raid 5 of 6, the boss is next"><i class="d"></i><i class="d"></i><u></u><i class="d"></i><i class="d"></i><u></u><i class="n"></i><i class="b"></i></span><span>Raid 5 of 6</span></div></header>
+<div class="row stat"><svg viewBox="0 0 18 17" role="img" aria-label="Hearts"><path class="heart" d="M9 16C3 11 1 8 1 5a4 4 0 0 1 8-1.500A4 4 0 0 1 17 5c0 3-2 6-8 11z"/></svg><span>7/10</span><span class="pips" role="img" aria-label="Raid 5 of 6"><i class="d"></i><i class="d"></i><u></u><i class="d"></i><i class="d"></i><u></u><i class="n"></i><i class=" b"></i></span><span>Raid 5 of 6</span></div></header>
 <svg id="scene" viewBox="0 0 390 522" preserveAspectRatio="xMidYMin slice" role="img" aria-label="Your dungeon during a raid: a goblin chases a thief, a knight stands on spikes, a mage heads for the Core"><defs><filter id="grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="4"/><feColorMatrix values="0 0 0 0 .25  0 0 0 0 .15  0 0 0 0 .1  0 0 0 .55 0"/></filter>
 <filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="2.6"/></filter>
 <mask id="hole"><rect width="390" height="522" fill="#000"/><path d="M195 44L195 260L99 260L99 404L243 404L243 452M195 164L99 164M195 212L291 212M195 260L195 308L291 308L291 356" fill="none" stroke="#fff" stroke-width="28" stroke-linecap="round" stroke-linejoin="round" /><rect x="174" y="95" width="42" height="42" rx="11" fill="#fff"/><rect x="78" y="143" width="42" height="42" rx="11" fill="#fff"/><rect x="222" y="191" width="42" height="42" rx="11" fill="#fff"/><rect x="270" y="191" width="42" height="42" rx="11" fill="#fff"/><rect x="126" y="239" width="42" height="42" rx="11" fill="#fff"/><rect x="78" y="335" width="42" height="42" rx="11" fill="#fff"/><rect x="174" y="383" width="42" height="42" rx="11" fill="#fff"/><circle cx="243" cy="452" r="27" fill="#fff"/></mask>
