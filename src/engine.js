@@ -66,10 +66,13 @@ const champNeed=l=>l*l*2+4*l,champTitle=c=>CHAMPS[c.w].t[c.l>=7?3:c.l>=5?2:c.l>=
 const slots=(S,r)=>r.champ?S.champ.l>=5?3:S.champ.l>=3?2:1:1;
 // Heroes who reach the Core get away, and come back.
 const NAMES={rogue:['Nim','Wren','Sly Petra','Corbin'],knight:['Sir Odo','Dame Isolde','Sir Bram','Garrick'],mage:['Elowen','Old Tamsin','Fennick','Maudlin'],cleric:['Brother Pell','Sister Ode','Father Quill','Novice Ash'],barb:['Ulf','Brakka','Red Hild','Torvald']};
-// The one power: rocks fall on a spot, hurt whoever is under them and block the way for a while.
+// The first power: rocks fall on a spot, hurt whoever is under them and block the way for a while.
 // Bats take a bite out of a torch with every swoop. A barbarian jams a trap for a while. A trapdoor takes longer to reset.
 const BAT=.07,JAM=6,PITWAIT=3;
 const CAVE={time:4,wait:14,hit:.3,boss:.08};
+// The second power: a heap of fool's gold. Heroes close enough drop everything and walk to it. Each hero falls for it
+// once. The boss and thieves on the run don't: a trick that made her walk traps twice made the game far too easy.
+const BAIT={time:5,wait:18,reach:4,look:.8};
 // Bigger crowds of weaker heroes, further apart: waves last long enough to act in.
 const CROWD=1.5,FRAIL=.75,GAP=1.6;
 const HPG=1.19,DG=1.15,DEAD=1.7,PURSE=[1.4,1.7,2.1,2.5,3,3],RESET=2.2,
@@ -150,8 +153,11 @@ const surprises=S=>S.map.map((r,i)=>r&&r.w&&isNew(S,i)?i:-1).filter(i=>i>=0).sor
 const reachable=S=>dists(S,GATE)[coreAt(S)]<Infinity;
 const copy=S=>({map:S.map.map(r=>r&&{...r}),doors:S.doors,core:S.core,floors:S.floors,champ:{...S.champ},raids:S.raids});
 function newRaid(S,o={}){const boss=o.boss??last6(S),card=boss?null:o.card||cards(S)[S.card||0]||null,lure=o.lure||lureFor(S,card),q={},C=copy(S);C.doors={...S.doors};
-  const Q={card,q,rel:new Set(),low:0,kos:0,forks:S.map.filter((r,i)=>r&&exits(S,i).length>2).length,fresh:new Set(surprises(S)),links:0,long:0,combos:{},S:C,N:nav(C),soft:1,gm:goldMul(C),lure,boss,bank:0,cd:0,cave:null,paint:{},waves:o.waves||partyFor(S,card,boss),foes:o.foes||(S.foes||[]).slice(0,2).map(f=>({...f})),wave:-1,heroes:[],hearts:S.hp,hp0:S.hp,pot:0,kills:0,breach:0,lost:0,boons:[],D:{},T:{},time:0,state:'next',R:rng(o.seed||Math.floor(Math.random()*1e9)),ev:[],id:0,steps:Array(SIZE).fill(0),marks:[],by:{},dmg:{},slain:[],away:[],halo:0,ground:[],loot:[],purse:S.gold||0,stolen:0,saved:0,fled:[],mop:0,gd:0};
-  Q.N.greed=q.greed;Q.st=C.map.map((r,i)=>roomStat(C,i));Q.pack=boss?[]:packs(Q.waves,card?.gear||1,S.seed*71+S.raids*13+(card?.n||0),(S.raids>2?.35:.1)+.15*(card?.n||0));return Q}
+  const Q={card,q,rel:new Set(),low:0,kos:0,forks:S.map.filter((r,i)=>r&&exits(S,i).length>2).length,fresh:new Set(surprises(S)),links:0,long:0,combos:{},S:C,N:nav(C),soft:1,gm:goldMul(C),lure,boss,bank:0,cd:0,cave:null,paint:{},waves:o.waves||partyFor(S,card,boss),foes:o.foes||(S.foes||[]).slice(0,2).map(f=>({...f})),wave:-1,heroes:[],hearts:S.hp,hp0:S.hp,bait:null,bcd:0,pot:0,kills:0,breach:0,lost:0,boons:[],D:{},T:{},time:0,state:'next',R:rng(o.seed||Math.floor(Math.random()*1e9)),ev:[],id:0,steps:Array(SIZE).fill(0),marks:[],by:{},dmg:{},slain:[],away:[],halo:0,ground:[],loot:[],purse:S.gold||0,stolen:0,saved:0,fled:[],mop:0,gd:0};
+  Q.N.greed=q.greed;Q.st=C.map.map((r,i)=>roomStat(C,i));Q.pack=boss?[]:packFor(S,card,Q.waves);return Q}
+const packFor=(S,card,W)=>packs(W,card?.gear||1,S.seed*71+S.raids*13+(card?.n||0),(S.raids>2?.35:.1)+.15*(card?.n||0));
+// what a party carries, best first: exactly what newRaid will hand out, so a card can promise it
+const prizes=(S,card)=>last6(S)?[]:packFor(S,card,partyFor(S,card,false)).map(p=>p.x).sort((a,b)=>b.q-a.q);
 // who carries what: a few heroes in the party have gear worth having, and it shows
 function packs(W,n,seed,fine){const R=rng(seed),all=W.flatMap((w,a)=>w.map((k,b)=>[a,b,k])),used=new Set(),o=[];for(let t=0;t<60&&o.length<n&&all.length;t++){const[a,b,k]=all.splice(Math.floor(R()*all.length),1)[0],g=Object.keys(GEAR).filter(x=>GEAR[x].from==k&&!used.has(x));if(!g.length)continue;const x=g[Math.floor(R()*g.length)];used.add(x);o.push({a,b,x:{k:x,q:R()<fine?2:1}})}return o}
 const denMax=(Q,i)=>Q.st[i].hp*(Q.boons.includes('wake')?1.6:1)*(Q.rel.has('grip')?1.8:1);
@@ -184,8 +190,13 @@ function arrive(Q,h){const i=h.c,r=Q.S.map[i];const first=!h.vis[i];h.vis[i]=1;i
   if(r.t=='vault'&&first&&h.bag==null&&!h.loot){h.loot=1;h.mode='stay';h.stay=h.k=='boss'?0:1;if(h.k!='rogue')Q.ev.push({e:'loot',h});else if(Q.N.left&&Q.N.left[i]>0){Q.N.left[i]--;grab(Q,h)}else Q.ev.push({e:'empty',h,i});if(Q.rel.has('mimic')){Q.ev.push({e:'bite',h,i});hurt(Q,h,11*LV(r.l)*coreMul(Q.S.core)*worth(Q,h,i,'mimic'),'mimic',i)}return}go(Q,h)}
 function go(Q,h){if(Q.S.map[h.c]?.t=='den')h.from=h.c;if(h.echo===h.c){const i=h.c,r=Q.S.map[i];h.echo=-1;Q.ev.push({e:'trap',i,w:r.w});if(r.w=='poison')h.pleft=Math.max(h.pleft,7);else hurt(Q,h,Q.st[i].pow*.6*worth(Q,h,i,r.w),'trap');if(h.out)return}
   if(h.spin===h.c){h.spin=-1;h.spun=1;Q.ev.push({e:'spin',h,i:h.c});h.c=GATE;h.prev=GATE-CW;h.stack=[];h.vis={[GATE]:1}}
+  const lured=heed(Q,h);if(lured===h.c){h.wise=1;h.mode='stay';h.stay=BAIT.look;Q.fooled=(Q.fooled||0)+1;Q.ev.push({e:'fooled',h});return}
+  if(lured>=0){if(!h.fell)Q.ev.push({e:'heed',h});h.fell=Q.bait.id;if(h.stack[h.stack.length-1]===lured)h.stack.pop();else h.stack.push(h.c);h.prev=h.c;h.to=lured;h.t=0;h.mode='move';return}
   let to=choose(Q.N,h,Q.R);if(to==-3||to==-2&&h.stack.length&&h.stack[h.stack.length-1]===Q.N.block){if(h.mode!='stuck')Q.ev.push({e:'stuck',h});h.mode='stuck';return}if(to==-2){to=h.stack.pop();if(to==null){fall(Q,h,'dark',(Q.rel.has('dark')?1:LOSTPAY+.35*(1-Math.max(0,h.hp)/h.max)));return}}else if(to==-1){fall(Q,h,'dark',(Q.rel.has('dark')?1:LOSTPAY+.35*(1-Math.max(0,h.hp)/h.max)));return}else h.stack.push(h.c);h.prev=h.c;h.to=to;h.t=0;h.mode='move'}
-function step(Q,dt){if(Q.state!='run')return;Q.time+=dt;for(const i in Q.T)Q.T[i]-=dt;Q.cd=Math.max(0,Q.cd-dt);
+// the next room on the way to the fool's gold, or -1 for a hero who isn't going. Never through the Core
+function heed(Q,h){const b=Q.bait;if(!b||h.k=='boss'||h.bag!=null||h.wise||h.fell&&h.fell!==b.id)return-1;const d={[b.i]:0},q=[b.i];for(const i of q)for(const j of exits(Q.S,i))if(!(j in d)&&j!==Q.N.core&&j!==Q.N.block){d[j]=d[i]+1;q.push(j)}
+  if(!(h.c in d)||!h.fell&&d[h.c]>BAIT.reach)return-1;return h.c===b.i?b.i:exits(Q.S,h.c).find(j=>d[j]===d[h.c]-1)??-1}
+function step(Q,dt){if(Q.state!='run')return;Q.time+=dt;for(const i in Q.T)Q.T[i]-=dt;Q.cd=Math.max(0,Q.cd-dt);Q.bcd=Math.max(0,Q.bcd-dt);if(Q.bait&&(Q.bait.t-=dt)<=0)Q.bait=null;
   if(Q.cave&&(Q.cave.t-=dt*(Q.heroes.some(h=>h.k=='boss'&&h.mode=='stuck')?2:1))<=0){Q.ev.push({e:'clear',i:Q.cave.i});Q.cave=null;Q.N.block=null}
   const burn=Q.boons.includes('draft')?2:1;
   for(const h of Q.heroes){if(h.out)continue;if(h.mode=='wait'){h.wait-=dt;if(h.wait<=0){h.mode='move';h.to=GATE;h.c=GATE;h.enter=1;h.t=0}continue}
@@ -194,13 +205,13 @@ function step(Q,dt){if(Q.state!='run')return;Q.time+=dt;for(const i in Q.T)Q.T[i
     if(h.mode=='move'){h.t+=dt/(HEROES[h.k].sp*(h.k=='boss'?1:Q.q.sp||1)*(flAt(Q.S,h.c).sp||1)*(h.slimed>Q.time?1.3:1)*(h.chill>Q.time?h.k=='boss'?1.3:2:1));
       if(h.k=='cleric'&&(h.mendT+=dt)>1.2){h.mendT=0;const o=Q.heroes.filter(x=>!x.out&&x!==h&&x.k!='boss'&&x.mode!='wait'&&x.hp<x.max&&(x.c===h.c||near(h.c).includes(x.c))).sort((a,b)=>a.hp/a.max-b.hp/b.max)[0];if(o){o.hp=Math.min(o.max,o.hp+o.max*.16);Q.ev.push({e:'heal',h:o})}}if(h.t>=1){h.c=h.to;h.enter=0;arrive(Q,h);if(Q.state!='run')return}}
     else if(h.mode=='stay'){h.stay-=dt;if(h.stay<=0)go(Q,h)}
-    else if(h.mode=='stuck'){if(!Q.cave)go(Q,h)}
+    else if(h.mode=='stuck'){if(!Q.cave||heed(Q,h)>=0)go(Q,h)}
     else if(h.mode=='fight'){const d=Q.D[h.c];if(!d||d.ko||d.st!='home'||(h.push-=dt)<=0)go(Q,h);else{d.hp-=h.dps*dt;if(d.hp<=0){d.ko=1;Q.kos++;d.rest=0;Q.ev.push({e:'ko',i:h.c})}}}}
   for(const i in Q.D)live1(Q,+i,Q.D[i],dt);
   Q.heroes=Q.heroes.filter(h=>!h.out);if(!Q.heroes.length&&Q.state=='run'){
     // the last hero is gone: give the goblins a moment to clear up
     if((Q.ground.length||Object.values(Q.D).some(d=>d.carry))&&(Q.mop+=dt)<4&&Object.entries(Q.D).some(([i,d])=>!d.ko&&Q.S.map[i].w=='gob'&&(d.st!='home'||d.carry||Q.ground.some(g=>dm(Q,+i)[g.c]<=FETCH))))return;
-    settle(Q);Q.state=Q.wave>=2?'held':'pick';Q.cave=null;Q.N.block=null}}
+    settle(Q);Q.state=Q.wave>=2?'held':'pick';Q.cave=Q.bait=null;Q.N.block=null}}
 /* ---------- monsters with a life of their own ---------- */
 // goblins fetch, imps chase, slimes stay. How far each will go from home, in rooms.
 const FETCH=5,CHASE=3,HUNT=8,RUN={gob:.3,imp:.26,slime:.5,bat:.3};
@@ -272,6 +283,7 @@ const A={
   livePlace(S,Q,i,t){if(S.map[i]?.t!='tun')return'Build on an empty tunnel';if(A.inside(Q,i))return'A hero is in there. Try another spot';const g=S.gold,e=A.place(S,i,t);if(e)return e;A.live(S,Q);S.L.live=(S.L.live||0)+1;S.L.liveGold=(S.L.liveGold||0)+g-S.gold;return''},
   cave(S,Q,i){if(Q.state!='run')return'Wait for the next wave';if(Q.cd>0)return'Still recharging';const r=Q.S.map[i];if(!r||r.t=='core'||r.t=='gate')return'Pick a tunnel or a room';Q.cd=CAVE.wait;Q.cave={i,t:CAVE.time,full:CAVE.time};Q.N.block=i;S.L.caves=(S.L.caves||0)+1;Q.ev.push({e:'cave',i});let n=0;
     for(const h of Q.heroes){if(h.out||h.mode=='wait'||h.enter)continue;const here=h.mode=='move'?(h.to===i&&h.t>.35||h.c===i&&h.t<.4):h.c===i;if(!here)continue;n++;hurt(Q,h,h.max*(h.k=='boss'?CAVE.boss:CAVE.hit)*worth(Q,h,i,'cave'),'cave')}S.L.caught=(S.L.caught||0)+n;return''},
+  bait(S,Q,i){if(Q.state!='run')return'Wait for the next wave';if(Q.bcd>0)return'Still recharging';const r=Q.S.map[i];if(!r||r.t=='core'||r.t=='gate')return'Pick a tunnel or a room';Q.bcd=BAIT.wait;Q.bait={i,id:++Q.id,t:BAIT.time,full:BAIT.time};S.L.baits=(S.L.baits||0)+1;Q.ev.push({e:'bait',i});return''},
   // the player rebuilt between waves: bring the raid up to date
   sync(S,Q){A.bank(S,Q);Q.S=copy(S);Q.S.doors={...S.doors};Q.S.champ=S.champ;Q.N=nav(Q.S);Q.N.greed=Q.q.greed;Q.st=Q.S.map.map((r,i)=>roomStat(Q.S,i));Q.gm=goldMul(S);Q.D={};surprises(S).forEach(i=>Q.fresh.add(i));Q.forks=S.map.filter((r,i)=>r&&exits(S,i).length>2).length;for(const i in Q.T)if(Q.T[i]<1e6||!Q.S.map[i]?.w)delete Q.T[i]},
   jumpTo(S,i){const r=S.map[i];if(!r||!PIECES[r.t]||r.t=='tun')return null;const to=Math.min(maxLv(S.core),(Math.floor(r.l/5)+1)*5);let c=0;for(let l=r.l;l<to;l++)c+=upCost({...r,l});return to>r.l?{to,c,big:to%5==0}:null},
@@ -296,7 +308,7 @@ const A={
   begin(S,f,o={}){setLevels(S);const w=last6(S)?'Boss':cards(S).length?['easy','middle','hard'][S.card||0]:'lesson';S.L.calls[w]=(S.L.calls[w]||0)+1;(S.L.odds=S.L.odds||[]).push(Math.round((f?.loss||0)*10)/10);const Q=newRaid(S,o);Q.S.champ=S.champ;return Q},
   // all the bookkeeping after a raid
   finish(S,Q){if(Q.ground.length)settle(Q);A.bank(S,Q);const alive=Q.state=='held',pay=alive?payout(Q):0,L=S.L,lost=Math.max(0,Q.hp0-Math.max(0,Q.hearts));
-    S.gold+=pay;S.hp=Math.max(0,Q.hearts);S.map.forEach((r,i)=>{if(r&&r.w&&Q.steps[i]>0)S.mem[i]={...S.mem[i],[r.w]:S.raids}});
+    S.gold+=pay;S.hp=Math.max(0,Q.hearts);L.fooled=(L.fooled||0)+(Q.fooled||0);S.map.forEach((r,i)=>{if(r&&r.w&&Q.steps[i]>0)S.mem[i]={...S.mem[i],[r.w]:S.raids}});
     // who got away, and who finally didn't
     const gone=new Set(Q.foes.map(f=>f.name)),R=rng(S.seed*17+S.raids*5+1);S.foes=(S.foes||[]).filter(f=>!gone.has(f.name));for(const g of Q.away.slice(-2))S.foes.push(g.name?g:{...g,name:NAMES[g.k].filter(n=>!S.foes.some(f=>f.name==n))[Math.floor(R()*3)]||NAMES[g.k][0]});S.foes=S.foes.slice(-3);
     if(alive&&!Q.boss)S.core++;for(const l of Q.loot)if(l.i>=0)L.gear.push(l.x.k+l.x.q);L.stolen=(L.stolen||0)+Math.round(Q.stolen);L.saved=(L.saved||0)+Math.round(Q.saved);L.thieves=(L.thieves||0)+(Q.thieves||0);L.sold=(L.sold||0)+Q.loot.filter(l=>l.i<0).length;

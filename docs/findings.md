@@ -38,7 +38,24 @@ Test 11 has not been played by the owner yet. The question it should answer: **i
 
 The simulated players pick who lives in a room at random, so some of their dens are now bats and some of their traps are trapdoors, and neither does anything to the boss. That is the likeliest reason the "human" style loses more boss fights. A person can choose not to do that. Whether they see that they should is a question for a playtest.
 
-Also: 600 random raids with no stuck fight, 11,970 far-dig routes with none wrong, and 61 frames a second in a desktop browser at phone size.
+## From simulated runs on test 13
+
+24 runs each, before and after Fool's gold. The first four styles use both powers, and "like the owner's winning run" checks for a chance every second, the others every 7 seconds. The last two never use a power, so they show that nothing else moved.
+
+| Style | Test 12 | Test 13 |
+| --- | --- | --- |
+| Like the owner's winning run | 10 of 24 | 16 of 24 |
+| Human | 3 of 24 | 9 of 24 |
+| Always the easiest party | 6 of 24 | 7 of 24 |
+| Always the hardest party | 4 of 24 | 3 of 24 |
+| Monsters only | 0 of 24 | 0 of 24 |
+| Traps only | 5 of 24 | 5 of 24 |
+
+So the power makes the game easier for a player who uses it well. A longer recharge (26 seconds) and a shorter reach (3 rooms) made no clear difference: 14 and 15 of 24, against 16. The lever is probably how tough the parties are, and that should wait until the owner has played it.
+
+## Test 12, other checks
+
+600 random raids with no stuck fight, 11,970 far-dig routes with none wrong, and 61 frames a second in a desktop browser at phone size.
 
 ## Never tested
 

@@ -25,7 +25,7 @@ Pitches from the test 12 thread. None changes a decision in `docs/design.md`.
 
 | Idea | Why it could be fun | Cost |
 | --- | --- | --- |
-| A second power, chosen at the start of a run: Blackout (every torch gutters for a few seconds) or War horn (every monster leaves its room and charges) | More to do while watching, which is the open question | Engine and one button |
+| More powers, chosen at the start of a run (Fool's gold is built, in test 13): Blackout (every torch gutters for a few seconds) or War horn (every monster leaves its room and charges) | More to do while watching, which is the open question | Engine and one button |
 | Monsters that branch at level 5: Goblin into Brute or Looter, Slime into Split or Acid | A choice the player remembers and tells people about | Engine, art, one pop-up |
 | A different boss each run: the Archmage who lights the whole maze, the Thief King who robs every vault on the way | A reason to build differently next run | Engine, art |
 | Wanted posters: a hero who got away twice gets a face, a name and a bounty | Makes the "they come back tougher" rule visible | Mostly page |

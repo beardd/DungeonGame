@@ -1,4 +1,4 @@
-// node test/run.js [first-run later-raids new-player touch]   (none = all). Screenshots land in test/shots.
+// node test/run.js [first-run later-raids lures new-faces new-player touch]   (none = all). Screenshots land in test/shots.
 const fs=require('fs'),path=require('path'),{spawnSync}=require('child_process'),here=__dirname,shots=path.join(here,'shots');fs.mkdirSync(shots,{recursive:true});
 const all=fs.readdirSync(path.join(here,'parts')).map(f=>f.replace('.js','')),want=process.argv.slice(2).length?process.argv.slice(2):all;let bad=0;
 for(const n of want){const f=path.join(here,'.'+n+'.tmp.js');fs.writeFileSync(f,fs.readFileSync(path.join(here,'head.js'),'utf8')+fs.readFileSync(path.join(here,'parts',n+'.js'),'utf8'));console.log('\n== '+n);

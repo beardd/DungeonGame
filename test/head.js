@@ -10,7 +10,7 @@ const G={p,st,xy,tap,shot:async f=>p.screenshot({path:process.env.DC_SHOTS+'/'+f
 
 let g;const wait=ms=>g.p.waitForTimeout(ms);
 const info=()=>g.st(()=>{const S=__t.S,Q=__t.Q;return`${__t.mode} raid ${S.raids} hp ${S.hp} gold ${Math.round(S.gold)} core ${S.core} champ L${S.champ.l} ground ${S.floors} lv ${S.lv} cam ${Math.round(__t.cam)}/${Math.round(__t.max)} over ${S.over}`+(Q?` | w${Q.wave+1}`:'')});
-const rows=()=>g.p.$$eval('.door',e=>e.map(x=>x.innerText.replace(/\s+/g,' ')+' x'+x.querySelectorAll('.loot svg').length).join(' | '));
+const rows=()=>g.p.$$eval('.door',e=>e.map(x=>x.innerText.replace(/\s+/g,' ')+' x'+x.querySelectorAll('.haul svg').length).join(' | '));
 const ready=async()=>{for(let k=0;k<80;k++){if(await g.st(()=>!!__t.S.lv&&!document.querySelector('.hurt')?.textContent.includes('\u2026')))break;await wait(100)}await wait(900)};
 
 const mode=()=>g.st(()=>__t.mode+(document.querySelector('[data-boon]')?'+pick':''));
